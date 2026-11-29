@@ -1,7 +1,8 @@
 name: Weekly checks
 
-# Both watch a cadence rather than the work: the roster drifts the day a client repository is
-# created, and triage falls behind week by week. One schedule, one token, two findings.
+# All three watch a cadence rather than the work: the roster drifts the day a client repository is
+# created, triage falls behind week by week, and a repository turns public, or a label is typed into
+# a workflow, on a day nobody is looking. One schedule, one token, three findings.
 on:
   schedule:
     - cron: "05 6 * * 1"
@@ -11,7 +12,7 @@ permissions: {}
 
 jobs:
   check:
-    name: Report drift and stalled triage
+    name: Report drift, stalled triage and runner exposure
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -37,10 +38,20 @@ jobs:
           GH_TOKEN: ${{ steps.token.outputs.token }}
         run: python3 tools/check_clients.py
 
-      # The two findings are unrelated: a roster drift must not hide a stalled triage. Guarded on
+      # The three findings are unrelated: a roster drift must not hide a stalled triage, nor either of
+      # them a runner a fork could reach. Guarded on
       # the token rather than `always()`, which would also run after a failed one.
       - name: Report triage that has stalled
         if: steps.token.outcome == 'success' && !cancelled()
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
         run: python3 tools/check_triage.py
+
+      # Also a setting rather than a commit, and the one with the shortest fuse: a fork's pull request
+      # runs the fork's code, and the self-hosted runners do not sandbox it. What it watches cannot be
+      # caught in a repository's own CI — a repository turning public changes nothing in any diff.
+      - name: Report runners a public repository could reach
+        if: steps.token.outcome == 'success' && !cancelled()
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: python3 tools/check_runner_exposure.py
