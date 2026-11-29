@@ -19,7 +19,7 @@ inherited, so a repository that wants one calls it explicitly.
 
 - Interface text is English: templates, field names, labels, workflow names. Issues are written in
   the language of whoever files them.
-- Commit messages and pull request titles are English; pull request bodies are French.
+- Commit messages, pull request titles and pull request bodies are English. Issues are French.
 - A label carries the domain of a change. Type, priority, client and status are fields, not labels —
   a label that restates one of them is a second copy that drifts.
 
